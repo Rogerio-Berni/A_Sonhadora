@@ -84,7 +84,7 @@ header{position:relative;overflow:hidden;padding-top:64px!important}
 <script id="password-gate-script">
 (() => {
  const gate=document.getElementById('password-gate'), form=document.getElementById('password-form'), input=document.getElementById('site-password'), error=document.getElementById('password-error');
- const expectedHash='5fa26565791bd0c0cdaf3a7ff3e29a16baec0e932529c347c7008134346a18ee';
+ const expectedHash='d2b3aa4b53c883bc3846f85783389563b0800580ea61746fbd681dad3dd8ceda';
  try { if(sessionStorage.getItem('sonhadora-site-access')==='ok') gate.hidden=true; } catch(_) {}
  form.addEventListener('submit',async event=>{ event.preventDefault(); try { const bytes=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(input.value)); const digest=Array.from(new Uint8Array(bytes),b=>b.toString(16).padStart(2,'0')).join(''); if(digest===expectedHash){ try{sessionStorage.setItem('sonhadora-site-access','ok')}catch(_){} gate.hidden=true; } else { error.textContent='Senha incorreta. Tente novamente.'; input.value=''; input.focus(); } } catch(_) { error.textContent='Não foi possível verificar a senha neste navegador.'; } });
 })();
@@ -161,16 +161,8 @@ header{padding:28px 0 24px}header .wrap{align-items:flex-start;gap:12px}.capa{wi
 .grid{grid-template-columns:minmax(0,1fr)}
 .fav{width:44px;height:44px}
 .actions>*{flex:1;text-align:center;min-height:44px}.actions a{display:flex;align-items:center;justify-content:center}
-.table{overflow:visible;background:none;border:0}
-.list table{min-width:0;display:block}.list thead{display:none}.list tbody{display:flex;flex-direction:column;gap:12px}
-.list tr{display:grid;grid-template-columns:1fr 1fr;background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden;padding:0 14px 12px;gap:8px}
-.list td{display:block;border:0;padding:0;grid-column:1/-1}
-.list td.key{grid-column:auto;background:var(--lilac);color:var(--ink);text-align:left;padding:8px 14px;margin:0 -14px}
-.list td.key+td.key{margin-left:-22px;padding-left:22px}
-.list td.desc{width:auto}
-.list td[data-label]::before{content:attr(data-label);display:block;font-size:.75rem;font-weight:400;color:var(--muted)}
-.list td.key::before{color:var(--ink)}
-.list td a{display:inline-block;padding:4px 0}
+.list table{min-width:760px;font-size:.88rem}.list th,.list td{padding:10px}.list td.key,.list .pos{font-size:1.05rem}
+.list .desc{width:220px}
 }
 @media (max-width:640px){.actions a{white-space:nowrap;flex:1 0 auto}}
 </style>
