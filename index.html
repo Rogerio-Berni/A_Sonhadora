@@ -203,6 +203,11 @@ header{padding:28px 0 24px}header .wrap{align-items:flex-start;gap:12px}.capa{wi
 #songs td:nth-child(5)::before{content:"♫ "}
 #songs td a{display:inline-block;padding:10px 0;min-width:40px}
 }
+/* celular e tablet: somente a Trilha das cenas */
+@media (max-width:1024px){
+main>.tools,main>.chips,#count,#list,#grid{display:none!important}
+main>.list{margin-top:20px}
+}
 </style>
 
 <header><div class="wrap">
