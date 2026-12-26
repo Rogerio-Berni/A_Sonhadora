@@ -117,20 +117,24 @@ a.tag{text-decoration:underline}
 .list td.key,.list td.pos{font-size:1rem}
 #songs td a{display:inline-block;padding:9px 0;min-width:40px}
 }
-/* tabela no celular: cada linha vira um bloco */
+/* tabela no celular: titulo por capitulo e um card separado para cada cena */
+#songs tr.grupo{display:none}
 @media (max-width:640px){
-.list .table{overflow:visible}
+.list .table{overflow:visible;background:transparent;border:0;border-radius:0}
 .list .table table{display:block;min-width:0;font-size:.92rem}
 .list thead{display:none}
 #songs{display:block}
-#songs tr{display:flex;flex-wrap:wrap;align-items:center;gap:4px 16px;padding:12px 14px;border-top:1px solid var(--line)}
-#songs tr:first-child{border-top:0}
+#songs tr{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;margin:0 0 14px;padding:14px;background:var(--card);border:1px solid #cfae86;border-left:6px solid var(--accent);border-radius:14px;box-shadow:0 3px 10px #3f2e2024}
+#songs tr.grupo{display:block;margin:28px 0 12px;padding:10px 16px;background:var(--accent);border:0;border-radius:12px;box-shadow:none}
+#songs tr.grupo:first-child{margin-top:4px}
+#songs tr.grupo td{color:#fff;font-family:"Young Serif",Georgia,serif;font-size:1.25rem;text-align:center}
 #songs td{display:block;width:auto;padding:0;border:0;text-align:left;font-size:.92rem}
-#songs td.desc{order:-1;flex:0 0 100%;width:100%;font-size:1.05rem;margin-bottom:4px}
 #songs td[colspan]{flex:0 0 100%}
-#songs td.vazio{display:none}
-#songs td.key:nth-child(1)::before{content:"Cap. "}
+#songs td.vazio,#songs td.key:nth-child(1){display:none}
+#songs td.key:nth-child(2){order:-3;padding:3px 12px;border-radius:99px;background:var(--lilac);font-size:.9rem}
 #songs td.key:nth-child(2)::before{content:"Cena "}
+#songs td.pos{order:-2;margin-left:auto;font-size:1rem}
+#songs td.desc{order:-1;flex:0 0 100%;width:100%;font-size:1.05rem;margin:4px 0}
 #songs td:nth-child(5)::before{content:"♫ "}
 #songs td a{display:inline-block;padding:10px 0;min-width:40px}
 }
@@ -446,7 +450,7 @@ for(const k of campos)$("f-"+k).innerHTML='<option value="">Todos</option>'+uniq
 function trilha(){
   const texto=norm($("f-scene").value.trim());
   const lista=linhas.filter(d=>campos.every(k=>!$("f-"+k).value||String(d[k])===$("f-"+k).value)&&norm(d.scene).includes(texto));
-  $("songs").innerHTML=lista.map(d=>`<tr><td class="key">${d.cap}</td><td class="key">${d.seq}</td><td class="desc">${frase(d.scene)}</td><td class="pos">${d.time}</td><td class="${d.song?'':'vazio'}">${d.link?`<a href="${d.link}" target="_blank" rel="noopener">${esc(d.song)}</a>`:esc(d.song)||"—"}</td><td class="${d.singer?'':'vazio'}">${esc(d.singer)||"—"}</td><td>${esc(d.status)}</td></tr>`).join("")||'<tr><td colspan="7">Nenhuma cena com esses filtros.</td></tr>';
+  $("songs").innerHTML=lista.map((d,i)=>`${i&&lista[i-1].cap===d.cap?"":`<tr class="grupo"><td colspan="7">Capítulo ${d.cap}</td></tr>`}<tr><td class="key">${d.cap}</td><td class="key">${d.seq}</td><td class="desc">${frase(d.scene)}</td><td class="pos">${d.time}</td><td class="${d.song?'':'vazio'}">${d.link?`<a href="${d.link}" target="_blank" rel="noopener">${esc(d.song)}</a>`:esc(d.song)||"—"}</td><td class="${d.singer?'':'vazio'}">${esc(d.singer)||"—"}</td><td>${esc(d.status)}</td></tr>`).join("")||'<tr><td colspan="7">Nenhuma cena com esses filtros.</td></tr>';
   $("f-count").textContent=lista.length===1?"1 cena":lista.length+" cenas";
 }
 for(const k of [...campos,"scene"])$("f-"+k).addEventListener("input",trilha);
