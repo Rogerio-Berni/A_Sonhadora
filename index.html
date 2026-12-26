@@ -138,6 +138,12 @@ header p{margin:8px 0 0;max-width:46ch}
 
 .list{margin-top:44px}
 .list h2{font-size:1.6rem;margin-bottom:12px}
+.filtros{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.filtros label{display:flex;flex-direction:column;gap:4px;font-size:.82rem;font-weight:800}
+.filtros select,.filtros input{width:100%;min-height:44px;border:1px solid var(--line);border-radius:12px;background:var(--card);padding:8px 10px;font-size:16px;font-weight:400}
+.f-pe{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:10px 0;color:var(--muted)}
+.f-pe button{min-height:44px;border:1px solid var(--line);border-radius:12px;background:var(--card);padding:8px 16px;font-weight:600;cursor:pointer}
+@media (max-width:640px){.filtros{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .table{overflow-x:auto;background:var(--card);border:1px solid var(--line);border-radius:18px}
 .list table{width:100%;border-collapse:collapse;min-width:600px}
 .list th,.list td{padding:12px 18px;text-align:left;border-top:1px solid var(--line)}
@@ -194,7 +200,7 @@ header{padding:28px 0 24px}header .wrap{align-items:flex-start;gap:12px}.capa{wi
   <section class="grid" id="grid" aria-label="Cenas"></section>
 
 
-  <section class="list"><h2>Trilha das cenas</h2><div class="table" tabindex="0"><table><thead><tr><th>Capítulo</th><th>Sequência</th><th class="desc">Descrição da cena</th><th>Posição</th><th>Nome da música</th><th>Cantor</th><th>Status</th></tr></thead><tbody id="songs"></tbody></table></div></section>
+  <section class="list"><h2>Trilha das cenas</h2><div class="filtros" role="group" aria-label="Filtros da trilha"><label>Capítulo<select id="f-cap"></select></label><label>Sequência<select id="f-seq"></select></label><label>Descrição da cena<input id="f-scene" type="search" placeholder="Digite um trecho"></label><label>Nome da música<select id="f-song"></select></label><label>Cantor<select id="f-singer"></select></label></div><div class="f-pe"><span id="f-count" aria-live="polite"></span><button type="button" id="f-clear">Limpar filtros</button></div><div class="table" tabindex="0"><table><thead><tr><th>Capítulo</th><th>Sequência</th><th class="desc">Descrição da cena</th><th>Posição</th><th>Nome da música</th><th>Cantor</th><th>Status</th></tr></thead><tbody id="songs"></tbody></table></div></section>
 </main>
 <footer>Página de fãs, sem vínculo com a produção da série. As músicas abrem no YouTube.</footer>
 
@@ -247,7 +253,18 @@ function start(saved){
   $("stats").innerHTML=`<span>${DATA.length} cenas</span><span>${caps.length} capítulos</span><span>${uniq("song").length} músicas</span>`;
   $("singer").innerHTML='<option value="">Todos os cantores</option>'+uniq("singer").sort().map(s=>`<option>${esc(s)}</option>`).join("");
   $("caps").innerHTML=[0,...caps].map(c=>`<button type="button" data-cap="${c}">${c?"Cap. "+c:"Todos"}</button>`).join("");
-  $("songs").innerHTML=[...DATA].sort((a,b)=>a.cap-b.cap||a.seq-b.seq).map(d=>`<tr><td class="key" data-label="Capítulo">${d.cap}</td><td class="key" data-label="Sequência">${d.seq}</td><td class="desc">${esc(d.scene.replace(/\.?$/,"."))}</td><td class="pos" data-label="Posição">${d.time}</td><td><a href="${yt(d)}" target="_blank" rel="noopener">${esc(d.song)}</a></td><td>${esc(d.singer)}</td><td data-label="Status">${esc(d.status)}</td></tr>`).join("");
+  const linhas=[...DATA].sort((a,b)=>a.cap-b.cap||a.seq-b.seq);
+  const campos=["cap","seq","song","singer"];
+  for(const k of campos)$("f-"+k).innerHTML='<option value="">Todos</option>'+uniq(k).sort((a,b)=>String(a).localeCompare(String(b),"pt",{numeric:true})).map(v=>`<option>${esc(v)}</option>`).join("");
+  function trilha(){
+    const texto=norm($("f-scene").value.trim());
+    const lista=linhas.filter(d=>campos.every(k=>!$("f-"+k).value||String(d[k])===$("f-"+k).value)&&norm(d.scene).includes(texto));
+    $("songs").innerHTML=lista.map(d=>`<tr><td class="key" data-label="Capítulo">${d.cap}</td><td class="key" data-label="Sequência">${d.seq}</td><td class="desc">${esc(d.scene.replace(/\.?$/,"."))}</td><td class="pos" data-label="Posição">${d.time}</td><td><a href="${yt(d)}" target="_blank" rel="noopener">${esc(d.song)}</a></td><td>${esc(d.singer)}</td><td data-label="Status">${esc(d.status)}</td></tr>`).join("")||'<tr><td colspan="7">Nenhuma cena com esses filtros.</td></tr>';
+    $("f-count").textContent=lista.length===1?"1 cena":lista.length+" cenas";
+  }
+  for(const k of [...campos,"scene"])$("f-"+k).addEventListener("input",trilha);
+  $("f-clear").onclick=()=>{for(const k of [...campos,"scene"])$("f-"+k).value="";trilha()};
+  trilha();
   for(const k of ["q","singer","order"]){$(k).value=state[k];$(k).addEventListener("input",e=>{state[k]=e.target.value;render()})}
   $("favs").onclick=()=>{state.onlyFav=!state.onlyFav;render()};
   $("caps").onclick=e=>{const b=e.target.closest("button");if(b){state.cap=+b.dataset.cap;render()}};
