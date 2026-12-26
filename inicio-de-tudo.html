@@ -98,13 +98,41 @@ header{padding:28px 0 24px}header .wrap{align-items:flex-start;gap:12px}.capa{wi
 .tag{display:inline-block;margin:4px 6px 0 0;padding:1px 9px;border-radius:6px;font-size:.75rem;font-weight:800;background:var(--peach)}
 .tag.super{background:var(--accent);color:var(--on-accent)}
 a.tag{text-decoration:underline}
-.pos{min-height:44px;min-width:104px;border:1px solid var(--line);border-radius:10px;background:transparent;font-weight:600;font-variant-numeric:tabular-nums;cursor:pointer}
+.cap .pos{min-height:44px;min-width:104px;border:1px solid var(--line);border-radius:10px;background:transparent;font-weight:600;font-variant-numeric:tabular-nums;cursor:pointer}
 .cap .fav{width:44px;height:44px;border:1px solid var(--line)}
 .cap .fav[aria-pressed="true"]{background:var(--peach)}
 .empty{display:block}
 @media (max-width:640px){
 .cap li{grid-template-columns:30px minmax(0,1fr) 44px;gap:8px 10px;padding:10px}
 .cap li .seq{grid-row:1/3}.cap li .txt{grid-column:2/4}.cap li .pos{grid-column:2;justify-self:start}.cap li .fav{grid-column:3}
+}
+#songs td.desc{font-weight:800;font-size:1.1rem;line-height:1.45;color:var(--accent)}
+.list th.desc,.list td.desc{width:44%}
+@media (max-width:640px){#songs td.desc{font-size:1rem}.list th.desc,.list td.desc{width:260px}}
+/* tabela no tablet */
+@media (min-width:641px) and (max-width:1024px){
+.list table{min-width:0}
+.list th,.list td{padding:10px 7px}
+#songs td.desc{font-size:1rem}
+.list td.key,.list td.pos{font-size:1rem}
+#songs td a{display:inline-block;padding:9px 0;min-width:40px}
+}
+/* tabela no celular: cada linha vira um bloco */
+@media (max-width:640px){
+.list .table{overflow:visible}
+.list .table table{display:block;min-width:0;font-size:.92rem}
+.list thead{display:none}
+#songs{display:block}
+#songs tr{display:flex;flex-wrap:wrap;align-items:center;gap:4px 16px;padding:12px 14px;border-top:1px solid var(--line)}
+#songs tr:first-child{border-top:0}
+#songs td{display:block;width:auto;padding:0;border:0;text-align:left;font-size:.92rem}
+#songs td.desc{order:-1;flex:0 0 100%;width:100%;font-size:1.05rem;margin-bottom:4px}
+#songs td[colspan]{flex:0 0 100%}
+#songs td.vazio{display:none}
+#songs td.key:nth-child(1)::before{content:"Cap. "}
+#songs td.key:nth-child(2)::before{content:"Cena "}
+#songs td:nth-child(5)::before{content:"♫ "}
+#songs td a{display:inline-block;padding:10px 0;min-width:40px}
 }
 </style>
 <style id="password-gate-style">
@@ -144,6 +172,7 @@ a.tag{text-decoration:underline}
   </div>
   <p id="count" aria-live="polite"></p>
   <section id="list" aria-label="Cenas por capítulo"></section>
+  <section class="list"><h2>Trilha das cenas</h2><div class="filtros" role="group" aria-label="Filtros da trilha"><label>Capítulo<select id="f-cap"></select></label><label>Sequência<select id="f-seq"></select></label><label>Descrição da cena<input id="f-scene" type="search" placeholder="Digite um trecho"></label><label>Nome da música<select id="f-song"></select></label><label>Cantor<select id="f-singer"></select></label><label>Status<select id="f-status"></select></label></div><div class="f-pe"><span id="f-count" aria-live="polite"></span><button type="button" id="f-clear">Limpar filtros</button></div><div class="table" tabindex="0"><table><thead><tr><th>Capítulo</th><th>Sequência</th><th class="desc">Descrição da cena</th><th>Posição</th><th>Nome da música</th><th>Cantor</th><th>Status</th></tr></thead><tbody id="songs"></tbody></table></div></section>
 </main>
 <footer>Página de fãs, sem vínculo com a produção da série.</footer>
 <script id="password-gate-script">
@@ -1399,6 +1428,24 @@ $("list").onclick=async e=>{
   if(c){const t=c.dataset.copy;try{await navigator.clipboard.writeText(t);c.textContent="Copiado"}catch{c.textContent="Anote"}setTimeout(()=>c.textContent=t,1500)}
 };
 render();
+
+// Trilha das cenas (tabela com filtros)
+const SINGERS={"Ay Tenli Kadin":"Ufuk Beydemir","Tepetaklak":"Ceren Gundogdu","Deva Bize Sevisler":"Yalin"};
+const linhas=DATA.map(d=>{
+  const [name,link=""]=SONGS[d.cap+"|"+d.pos]||[];
+  return {cap:d.cap,seq:d.seq,scene:d.desc,time:d.pos,status:d.status,song:name||d.music,singer:SINGERS[name]||"",link};
+});
+const campos=["cap","seq","song","singer","status"];
+for(const k of campos)$("f-"+k).innerHTML='<option value="">Todos</option>'+[...new Set(linhas.map(d=>d[k]).filter(Boolean))].sort((a,b)=>String(a).localeCompare(String(b),"pt",{numeric:true})).map(v=>`<option>${esc(v)}</option>`).join("");
+function trilha(){
+  const texto=norm($("f-scene").value.trim());
+  const lista=linhas.filter(d=>campos.every(k=>!$("f-"+k).value||String(d[k])===$("f-"+k).value)&&norm(d.scene).includes(texto));
+  $("songs").innerHTML=lista.map(d=>`<tr><td class="key">${d.cap}</td><td class="key">${d.seq}</td><td class="desc">${esc(d.scene.replace(/\.?$/,"."))}</td><td class="pos">${d.time}</td><td class="${d.song?'':'vazio'}">${d.link?`<a href="${d.link}" target="_blank" rel="noopener">${esc(d.song)}</a>`:esc(d.song)||"—"}</td><td class="${d.singer?'':'vazio'}">${esc(d.singer)||"—"}</td><td>${esc(d.status)||"—"}</td></tr>`).join("")||'<tr><td colspan="7">Nenhuma cena com esses filtros.</td></tr>';
+  $("f-count").textContent=lista.length===1?"1 cena":lista.length+" cenas";
+}
+for(const k of [...campos,"scene"])$("f-"+k).addEventListener("input",trilha);
+$("f-clear").onclick=()=>{for(const k of [...campos,"scene"])$("f-"+k).value="";trilha()};
+trilha();
 })();
 </script>
 </body>
